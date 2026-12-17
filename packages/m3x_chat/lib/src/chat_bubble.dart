@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:url_launcher/url_launcher.dart';

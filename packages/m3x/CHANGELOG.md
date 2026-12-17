@@ -2,7 +2,7 @@
 
 ## 0.0.8
 
-- Upgraded `flutter_lints` to `^6.0.0`, tightened internal `m3x_*` lower bounds to current ecosystem releases, and removed stale `deprecated_member_use` ignore comments.
+- Upgraded `flutter_lints` to `^6.0.0` and tightened internal `m3x_*` lower bounds to current ecosystem releases.
 
 ## 0.0.7
 

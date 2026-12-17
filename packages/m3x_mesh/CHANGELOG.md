@@ -3,7 +3,7 @@
 ## 1.2.0
 
 - Migrated Android plugin build to **Built-in Kotlin** and Kotlin DSL (`build.gradle.kts` + `settings.gradle.kts`), removing explicit `kotlin-android` KGP application for AGP 9.0+ compatibility.
-- Updated Android toolchain targets (`AGP 9.1.0`, `Kotlin 2.4.0`, `compileSdk = 36`, `minSdk = 24`) and removed deprecated `package` attribute from `AndroidManifest.xml`.
+- Updated Android toolchain targets (`AGP 9.1.1`, `Kotlin 2.4.0`, `compileSdk = 36`, `minSdk = 24`) and removed deprecated `package` attribute from `AndroidManifest.xml`.
 - Raised minimum Flutter constraint to `>=3.44.0`, tightened `m3x_core` to `^0.0.3`, and upgraded `flutter_lints` to `^6.0.0`.
 
 ## 1.1.8

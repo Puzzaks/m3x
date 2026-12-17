@@ -2,8 +2,7 @@
 
 ## 0.1.6
 
-- Added missing `analysis_options.yaml` and upgraded `flutter_lints` to `^6.0.0`.
-- Removed stale `deprecated_member_use` ignore comments and standardized Material 3 eXtended (`m3x`) documentation.
+- Added missing `analysis_options.yaml`, upgraded `flutter_lints` to `^6.0.0`, and standardized Material 3 eXtended (`m3x`) documentation.
 
 ## 0.1.5
 

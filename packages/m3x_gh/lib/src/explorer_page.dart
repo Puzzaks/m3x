@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:m3x_ui/m3x_ui.dart';
@@ -559,7 +560,7 @@ class _M3xGitHubExplorerPageState extends State<M3xGitHubExplorerPage>
                                       children: [
                                         const SizedBox(height: 2),
                                         Text(
-                                          'Opened by ${issue.author} вЂў ${issue.commentsCount} comments',
+                                          'Opened by ${issue.author} РІР‚Сћ ${issue.commentsCount} comments',
                                           style: const TextStyle(fontSize: 12),
                                         ),
                                         if (issue.labels.isNotEmpty) ...[
@@ -713,7 +714,7 @@ class _M3xGitHubExplorerPageState extends State<M3xGitHubExplorerPage>
                                                   size: 16,
                                                 ),
                                                 label: Text(
-                                                  '${asset.name} ($sizeMb MB вЂў ${asset.downloadCount} dl)',
+                                                  '${asset.name} ($sizeMb MB РІР‚Сћ ${asset.downloadCount} dl)',
                                                   style: const TextStyle(
                                                     fontSize: 11,
                                                   ),
@@ -1061,7 +1062,7 @@ class _IssueDetailsSheetState extends State<_IssueDetailsSheet> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Opened by ${issue.author} вЂў ${issue.commentsCount} comments',
+                'Opened by ${issue.author} РІР‚Сћ ${issue.commentsCount} comments',
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),

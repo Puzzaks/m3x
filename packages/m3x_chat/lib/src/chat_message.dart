@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 /// Immutable chat message model for [ChatBubbleList] and [ChatMessageBubble].

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3x_chat/m3x_chat.dart';
@@ -274,7 +275,7 @@ void main() {
       expect(metadataFinder, findsOneWidget);
       final String renderedMetadata = tester.widget<Text>(metadataFinder).data!;
       expect(renderedMetadata, contains('\u2022'));
-      expect(renderedMetadata, isNot(contains('вЂ')));
+      expect(renderedMetadata, isNot(contains('РІР‚')));
 
       await tester.tap(bubbleCardFinder);
       await tester.pumpAndSettle();

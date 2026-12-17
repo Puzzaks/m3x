@@ -3,7 +3,7 @@
 ## 0.0.4
 
 - Upgraded `http` to `^1.7.0`, `url_launcher` to `^6.3.2`, `flutter_markdown_plus` to `^1.1.0`, and `flutter_lints` to `^6.0.0`.
-- Tightened internal `m3x_ui` (`^0.1.5`) and `m3x_core` (`^0.0.3`) lower bounds and removed stale `deprecated_member_use` ignore comments.
+- Tightened internal `m3x_ui` (`^0.1.5`) and `m3x_core` (`^0.0.3`) lower bounds.
 
 ## 0.0.3
 

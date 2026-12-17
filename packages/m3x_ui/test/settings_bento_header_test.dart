@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3x_ui/m3x_ui.dart';
@@ -123,7 +124,7 @@ void main() {
       expect(find.text('0.1.4'), findsWidgets);
       expect(find.text('Added onHeaderTap support.'), findsOneWidget);
       expect(find.text('\u2022'), findsOneWidget);
-      expect(find.text('вЂў'), findsNothing);
+      expect(find.text('РІР‚Сћ'), findsNothing);
     });
 
     testWidgets('showChangelogDialog renders nested bullets without mojibake',
@@ -150,8 +151,8 @@ void main() {
 
       expect(find.text('\u2022'), findsOneWidget);
       expect(find.text('\u25E6'), findsOneWidget);
-      expect(find.text('вЂў'), findsNothing);
-      expect(find.text('в—¦'), findsNothing);
+      expect(find.text('РІР‚Сћ'), findsNothing);
+      expect(find.text('РІвЂ”В¦'), findsNothing);
     });
   });
 }

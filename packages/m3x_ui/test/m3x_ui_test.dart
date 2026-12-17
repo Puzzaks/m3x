@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3x_ui/m3x_ui.dart';
@@ -216,7 +217,7 @@ void main() {
                         ),
                         CardContents.doubleTap(
                           title: 'Select Interface Language',
-                          subtitle: 'Ukrainian (РЈРєСЂР°С—РЅСЃСЊРєР°)',
+                          subtitle: 'Ukrainian (Р Р€Р С”РЎР‚Р В°РЎвЂ”Р Р…РЎРѓРЎРЉР С”Р В°)',
                           icon: Icons.restore_rounded,
                           action: () {},
                           secondAction: () {},
