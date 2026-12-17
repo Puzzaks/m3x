@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6
+
+- Replaced unconditional `dart:io` usage in `ChatMessageBubble` with conditional `dart.library.io` local image loading (`local_image_stub.dart` / `local_image_io.dart`) for Flutter Web compatibility.
+
 ## 0.2.5
 
 - Added runnable `example/main.dart`, `pub.dev` package links, and Flutter 3.50 static analysis compatibility for 160/160 pub points.

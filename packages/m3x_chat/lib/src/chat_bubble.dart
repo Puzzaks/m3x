@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 // ignore: deprecated_member_use
@@ -9,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'chat_message.dart';
 import 'chat_skeleton.dart';
 import 'chat_thoughts.dart';
+import 'local_image_stub.dart' if (dart.library.io) 'local_image_io.dart';
 
 /// Renders a single chat message bubble:
 /// - User messages are right-aligned inside a high-contrast rounded Material 3
@@ -106,10 +106,11 @@ class ChatMessageBubble extends StatefulWidget {
             fit: BoxFit.contain,
           );
         } else if (imagePath != null && imagePath.isNotEmpty) {
-          imageWidget = Image.file(
-            File(imagePath),
-            fit: BoxFit.contain,
-          );
+          imageWidget = buildLocalImageWidget(
+                imagePath,
+                fit: BoxFit.contain,
+              ) ??
+              const SizedBox.shrink();
         } else {
           imageWidget = const SizedBox.shrink();
         }
@@ -175,11 +176,7 @@ class _ChatMessageBubbleState extends State<ChatMessageBubble> {
     if (bytes != null && bytes.isNotEmpty) return true;
     final path = _effectiveImagePath;
     if (path != null && path.isNotEmpty) {
-      try {
-        return File(path).existsSync();
-      } catch (_) {
-        return false;
-      }
+      return localImageFileExistsSync(path);
     }
     return false;
   }
@@ -276,11 +273,15 @@ class _ChatMessageBubbleState extends State<ChatMessageBubble> {
         height: 200,
       );
     } else if (path != null && path.isNotEmpty) {
-      rawImage = Image.file(
-        File(path),
+      final localImage = buildLocalImageWidget(
+        path,
         fit: BoxFit.cover,
         height: 200,
       );
+      if (localImage == null) {
+        return const SizedBox.shrink();
+      }
+      rawImage = localImage;
     } else {
       return const SizedBox.shrink();
     }

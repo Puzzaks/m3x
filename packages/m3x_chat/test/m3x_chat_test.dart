@@ -825,4 +825,31 @@ void main() {
       );
     });
   });
+
+  group('Web-Safe Local Image Handling', () {
+    testWidgets(
+        'ChatMessageBubble handles non-existent imagePath cleanly without throwing',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: ChatMessageBubble(
+              imagePath: '/non/existent/path/to/missing_image.png',
+              message: ChatMessage(
+                sender: 'User',
+                message: 'Message with missing local image',
+                isUser: true,
+                imagePath: '/non/existent/path/to/missing_image.png',
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Message with missing local image'), findsOneWidget);
+      expect(find.byType(Image), findsNothing);
+    });
+  });
 }
