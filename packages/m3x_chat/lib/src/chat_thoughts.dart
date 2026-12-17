@@ -168,7 +168,7 @@ class _ChatThoughtsBlockState extends State<ChatThoughtsBlock>
         ? ((widget.thinkingTitle != null &&
                 widget.thinkingTitle!.trim().isNotEmpty)
             ? widget.thinkingTitle!.trim()
-            : 'ThinkingвЂ¦')
+            : 'Thinking\u2026')
         : ((widget.thoughtProcessTitle != null &&
                 widget.thoughtProcessTitle!.trim().isNotEmpty)
             ? widget.thoughtProcessTitle!.trim()

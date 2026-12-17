@@ -198,7 +198,7 @@ class _ChatMessageBubbleState extends State<ChatMessageBubble> {
     if (author.isNotEmpty &&
         formattedTime != null &&
         formattedTime.isNotEmpty) {
-      return '$author  вЂў  $formattedTime';
+      return '$author  \u2022  $formattedTime';
     }
     if (author.isNotEmpty) return author;
     return formattedTime ?? '';

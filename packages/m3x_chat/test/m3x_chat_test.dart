@@ -89,7 +89,7 @@ void main() {
         timestamp: now,
         thoughts: 'Step 1: analyze prompt.',
         isLoading: true,
-        loadingLabel: 'Continuing responseвЂ¦',
+        loadingLabel: 'Continuing response\u2026',
         isThinkingStreaming: true,
         avatarIcon: Icons.auto_awesome_rounded,
         avatarText: 'GN',
@@ -101,7 +101,7 @@ void main() {
       expect(msg.hasThoughts, isTrue);
       expect(msg.hasAvatar, isTrue);
       expect(msg.isLoading, isTrue);
-      expect(msg.loadingLabel, 'Continuing responseвЂ¦');
+      expect(msg.loadingLabel, 'Continuing response\u2026');
       expect(msg.isThinkingStreaming, isTrue);
 
       final updated = msg.copyWith(
@@ -120,7 +120,7 @@ void main() {
       expect(legacy['time'], now.millisecondsSinceEpoch.toString());
       expect(legacy['thoughts'], 'Step 1: analyze prompt.');
       expect(legacy['isLoading'], 'true');
-      expect(legacy['loadingLabel'], 'Continuing responseвЂ¦');
+      expect(legacy['loadingLabel'], 'Continuing response\u2026');
 
       final Map<String, dynamic> json = msg.toJson();
       expect(json['sender'], 'Gemini');
@@ -142,14 +142,14 @@ void main() {
         'thoughtProcess': 'Reasoning via thoughtProcess',
         'time': epochMs,
         'isLoading': true,
-        'loadingLabel': 'GeneratingвЂ¦',
+        'loadingLabel': 'Generating\u2026',
       });
       expect(fromInt.isUser, isFalse);
       expect(fromInt.displayAuthor, 'Gemini Nano v4');
       expect(fromInt.thoughts, 'Reasoning via thoughtProcess');
       expect(fromInt.timestamp?.millisecondsSinceEpoch, epochMs);
       expect(fromInt.isLoading, isTrue);
-      expect(fromInt.loadingLabel, 'GeneratingвЂ¦');
+      expect(fromInt.loadingLabel, 'Generating\u2026');
 
       final fromNumericString = ChatMessage.fromLegacyMap({
         'user': 'User',
@@ -180,7 +180,7 @@ void main() {
         message: '',
         isUser: false,
         isLoading: true,
-        loadingLabel: 'Continuing responseвЂ¦',
+        loadingLabel: 'Continuing response\u2026',
       );
 
       late StateSetter outerSetState;
@@ -202,7 +202,7 @@ void main() {
 
       await tester.pump(const Duration(milliseconds: 120));
       expect(find.byType(ChatAnimatedSkeleton), findsOneWidget);
-      expect(find.text('Continuing responseвЂ¦'), findsOneWidget);
+      expect(find.text('Continuing response\u2026'), findsOneWidget);
 
       // Transition to streaming text + forward skeleton
       outerSetState(() {
@@ -262,7 +262,8 @@ void main() {
         ),
       );
 
-      expect(find.text('Gemini Nano v4  вЂў  14:32:05'), findsNothing);
+      const String expectedMetadata = 'Gemini Nano v4  \u2022  14:32:05';
+      expect(find.text(expectedMetadata), findsNothing);
 
       final Finder bubbleCardFinder = find.descendant(
         of: find.byType(ChatMessageBubble),
@@ -270,11 +271,15 @@ void main() {
       );
       await tester.tap(bubbleCardFinder);
       await tester.pumpAndSettle();
-      expect(find.text('Gemini Nano v4  вЂў  14:32:05'), findsOneWidget);
+      final Finder metadataFinder = find.text(expectedMetadata);
+      expect(metadataFinder, findsOneWidget);
+      final String renderedMetadata = tester.widget<Text>(metadataFinder).data!;
+      expect(renderedMetadata, contains('\u2022'));
+      expect(renderedMetadata, isNot(contains('вЂ')));
 
       await tester.tap(bubbleCardFinder);
       await tester.pumpAndSettle();
-      expect(find.text('Gemini Nano v4  вЂў  14:32:05'), findsNothing);
+      expect(find.text(expectedMetadata), findsNothing);
     });
 
     testWidgets(
@@ -344,7 +349,7 @@ void main() {
                 outerSetState = setState;
                 return ChatMessageBubble(
                   message: msg,
-                  thinkingInProgressLabel: 'ThinkingвЂ¦',
+                  thinkingInProgressLabel: 'Thinking\u2026',
                   thoughtProcessLabel: 'Thought Process',
                 );
               },
@@ -354,7 +359,7 @@ void main() {
       );
 
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('ThinkingвЂ¦'), findsOneWidget);
+      expect(find.text('Thinking\u2026'), findsOneWidget);
       expect(
         find.text('Evaluating board state and available moves.'),
         findsOneWidget,
@@ -414,7 +419,7 @@ void main() {
                     message: 'Streaming response on narrow screen.',
                     thoughts: 'Checking constraints on 320x480 viewport.',
                     isLoading: true,
-                    loadingLabel: 'Continuing responseвЂ¦',
+                    loadingLabel: 'Continuing response\u2026',
                     isUser: false,
                     timestamp: DateTime(2026, 11, 15, 14, 30, 5),
                     avatarIcon: Icons.auto_awesome_rounded,
@@ -504,7 +509,7 @@ void main() {
         message: 'OK',
         isUser: false,
         isLoading: true,
-        loadingLabel: 'ThinkingвЂ¦',
+        loadingLabel: 'Thinking\u2026',
       );
 
       late StateSetter outerSetState;
