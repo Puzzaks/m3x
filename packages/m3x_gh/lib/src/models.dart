@@ -1,4 +1,3 @@
-// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 /// Data model representing a documentation file in the repository root.

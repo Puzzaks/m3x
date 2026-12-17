@@ -32,9 +32,15 @@ jobs:
             echo "::error::Package manifest '${PKG_DIR}/pubspec.yaml' not found for tag '${TAG}'."
             exit 1
           fi
+          TAG_VERSION="${TAG#*-v}"
+          PUBSPEC_VERSION=$(grep -E '^version:' "${PKG_DIR}/pubspec.yaml" | head -n 1 | awk '{print $2}' | tr -d '\r')
+          if [[ "${TAG_VERSION}" != "${PUBSPEC_VERSION}" ]]; then
+            echo "::error::Tag version '${TAG_VERSION}' does not match pubspec.yaml version '${PUBSPEC_VERSION}' in '${PKG_DIR}/pubspec.yaml'."
+            exit 1
+          fi
           echo "package=${PKG}" >> "$GITHUB_OUTPUT"
           echo "dir=${PKG_DIR}" >> "$GITHUB_OUTPUT"
-          echo "Resolved package '${PKG}' at '${PKG_DIR}' from tag '${TAG}'."
+          echo "Resolved package '${PKG}' v${PUBSPEC_VERSION} at '${PKG_DIR}' from tag '${TAG}'."
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -48,7 +54,7 @@ jobs:
 
       - name: Analyze
         working-directory: ${{ steps.resolve.outputs.dir }}
-        run: flutter analyze --no-fatal-infos
+        run: flutter analyze
 
       - name: Run tests
         working-directory: ${{ steps.resolve.outputs.dir }}

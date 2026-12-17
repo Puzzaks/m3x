@@ -1,5 +1,4 @@
 import 'dart:convert';
-// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'models.dart';

@@ -1,3 +1,12 @@
+## Update 1.4.1 `AGP 9 BUILT-IN KOTLIN & ECOSYSTEM DEPENDENCY UPGRADE`
+#### Changes
+- **Built-in Kotlin & AGP 9.1.0 Migration (`packages/m3x_mesh`, `example/android/`)**:
+  - Migrated `m3x_mesh` Android plugin from legacy Groovy `build.gradle` + `kotlin-android` KGP to Kotlin DSL (`build.gradle.kts` + `settings.gradle.kts`) using AGP 9 Built-in Kotlin (`compileSdk = 36`, `minSdk = 24`, `AGP 9.1.0`, `Kotlin 2.4.0`, `flutter: ">=3.44.0"`), and removed deprecated `package` attribute from `AndroidManifest.xml`.
+  - Upgraded `example/android/` to Gradle `9.3.1`, AGP `9.1.0`, Kotlin `2.4.0`, and Built-in Kotlin (`android.builtInKotlin=true`, `android.newDsl=true`).
+- **Latest Stable Dependencies & Lint Standardization**:
+  - Upgraded `example` dependencies (`cupertino_icons ^2.0.0`, `dynamic_color ^1.9.0`, `flutter_markdown_plus ^1.1.0`, `http ^1.7.0`, `in_app_purchase ^3.3.2`, `package_info_plus ^10.2.2`, `provider ^6.1.6`, `url_launcher ^6.3.2`).
+  - Standardized `flutter_lints ^6.0.0`, added missing `analysis_options.yaml` to `m3x_ui` and `m3x_chat`, removed stale `deprecated_member_use` ignores, tightened internal `m3x_*` constraints, and hardened CI/publish workflows.
+
 ## Update 1.4.0 `ADAPTIVE MATERIAL 3 LAYOUT PRIMITIVES & AUTO-ADAPTIVE SCAFFOLDS`
 #### Changes
 - **Adaptive Layout Primitives (`packages/m3x_ui` `0.1.0+26112001`)**:

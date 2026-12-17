@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.4
+
+- Upgraded `flutter_lints` to `^6.0.0` and tightened internal `m3x_core` (`^0.0.3`) and `m3x_dict` (`^0.0.4`) lower bounds.
+
 ## 0.0.3
 
 - Added runnable `example/main.dart`, `pub.dev` package links, and Flutter 3.50 static analysis compatibility for 160/160 pub points.

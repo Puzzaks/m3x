@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.5
+
+- Upgraded `http` dependency to `^1.7.0`.
+
 ## 0.0.4
 
 - Added runnable `example/main.dart`, `pub.dev` package links, and Flutter 3.50 static analysis compatibility for 160/160 pub points.

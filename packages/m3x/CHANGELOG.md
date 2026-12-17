@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.8
+
+- Upgraded `flutter_lints` to `^6.0.0`, tightened internal `m3x_*` lower bounds to current ecosystem releases, and removed stale `deprecated_member_use` ignore comments.
+
 ## 0.0.7
 
 - Added runnable `example/main.dart`, `pub.dev` package links, and Flutter 3.50 static analysis compatibility for 160/160 pub points.

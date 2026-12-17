@@ -19,7 +19,7 @@ Pure-Flutter **Material 3 eXtended (`m3x`)** UI elements, segmented bento card g
   - `M3xAdaptiveMasterDetail`: Two-pane master/detail layout on wide viewports that collapses cleanly to single-pane navigation on phones.
   - `M3xAdaptiveSplitHero`: Split hero header + content layout for foldables, tablets, and desktop windows.
   - `M3xAdaptiveContentFrame`: Centered max-width reading/control frame for wide screens.
-  - `EmptyStateView`, `PuzzakTheme`, and `StartupCrossFadeShell`.
+  - `EmptyStateView`, `M3xTheme` (`PuzzakTheme`), and `StartupCrossFadeShell`.
 - **Pickers & Dialogs (`pickers.dart`)**:
   - `OptionPickerBottomSheet`, `OptionPickerDialog`, and `TextInputDialog`.
 - **Onboarding (`onboarding.dart`)**:

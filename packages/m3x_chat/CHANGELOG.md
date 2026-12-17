@@ -3,6 +3,8 @@
 ## 0.2.6
 
 - Replaced unconditional `dart:io` usage in `ChatMessageBubble` with conditional `dart.library.io` local image loading (`local_image_stub.dart` / `local_image_io.dart`) for Flutter Web compatibility.
+- Added missing `analysis_options.yaml` and upgraded `flutter_lints` to `^6.0.0`.
+- Upgraded `flutter_markdown_plus` to `^1.1.0`, tightened `m3x_ui` lower bound to `^0.1.5`, and removed stale `deprecated_member_use` ignore comments.
 
 ## 0.2.5
 

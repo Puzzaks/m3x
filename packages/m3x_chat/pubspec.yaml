@@ -17,11 +17,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  m3x_ui: ^0.1.1
-  flutter_markdown_plus: ^1.0.7
+  m3x_ui: ^0.1.5
+  flutter_markdown_plus: ^1.1.0
   url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0

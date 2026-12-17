@@ -1,9 +1,8 @@
-// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'elements.dart';
 
-/// A segmented 3-card Material 3 Expressive bento header used for application
+/// A segmented 3-card Material 3 eXtended (m3x) bento header used for application
 /// Settings dashboards.
 ///
 /// Extracted from MCPlayer and PAIOS (geminilocal) patterns, rendering:

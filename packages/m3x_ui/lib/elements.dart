@@ -1,10 +1,9 @@
-// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 export 'bento.dart';
 
-/// Core grouped card builder for Puzzak's Material 3 Expressive UI.
+/// Core grouped card builder for Puzzak's Material 3 eXtended (m3x) UI.
 ///
 /// Groups a list of widgets into segmented Material 3 [Card] containers where
 /// outer corners use [cardROuter] (20px default) and adjacent inner edges use

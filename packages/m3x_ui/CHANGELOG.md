@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6
+
+- Added missing `analysis_options.yaml` and upgraded `flutter_lints` to `^6.0.0`.
+- Removed stale `deprecated_member_use` ignore comments and standardized Material 3 eXtended (`m3x`) documentation.
+
 ## 0.1.5
 
 - Fixed mojibaked Unicode literals across `m3x_ui` (`\u2022` / `\u25E6` changelog bullets in `bento.dart`, `320\u00D750` in `elements.dart`, and `\u00D7$count` in `telemetry.dart`).
