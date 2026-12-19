@@ -160,6 +160,34 @@ class M3xGeofenceCountryStyle {
   /// Optional scaffold background color override.
   final Color? backgroundColor;
 
+  /// Optional explicit [Gradient] override for the full-screen background.
+  ///
+  /// Takes precedence over [backgroundColors] and [backgroundColor].
+  final Gradient? backgroundGradient;
+
+  /// Optional 1, 2, or 3+ color background palette.
+  ///
+  /// - 1 color renders as a solid background.
+  /// - 2+ colors render as a directional [LinearGradient] from [gradientBegin]
+  ///   to [gradientEnd] (either smooth or crisp equal-width stripes when
+  ///   [hardColorBands] is `true`).
+  final List<Color>? backgroundColors;
+
+  /// Starting alignment for the [LinearGradient] built from [backgroundColors].
+  final AlignmentGeometry gradientBegin;
+
+  /// Ending alignment for the [LinearGradient] built from [backgroundColors].
+  final AlignmentGeometry gradientEnd;
+
+  /// Optional custom color stops for the [LinearGradient] built from
+  /// [backgroundColors].
+  final List<double>? gradientStops;
+
+  /// When `true` and [backgroundColors] has 2 or more colors (with no custom
+  /// [gradientStops]), builds crisp equal-width color bands (e.g. flag stripes)
+  /// with hard stop transitions along [gradientBegin] -> [gradientEnd].
+  final bool hardColorBands;
+
   /// Optional accent color for the default icon badge and action button.
   final Color? accentColor;
 
@@ -181,6 +209,12 @@ class M3xGeofenceCountryStyle {
   const M3xGeofenceCountryStyle({
     this.colorScheme,
     this.backgroundColor,
+    this.backgroundGradient,
+    this.backgroundColors,
+    this.gradientBegin = Alignment.topCenter,
+    this.gradientEnd = Alignment.bottomCenter,
+    this.gradientStops,
+    this.hardColorBands = false,
     this.accentColor,
     this.headerWidget,
     this.title,
@@ -188,6 +222,56 @@ class M3xGeofenceCountryStyle {
     this.actionLabel,
     this.actionUri,
   });
+
+  /// Resolves the full-screen background [BoxDecoration] for this style, falling
+  /// back to [fallbackColor] when no background override is configured.
+  BoxDecoration resolveBackgroundDecoration(Color fallbackColor) {
+    if (backgroundGradient != null) {
+      return BoxDecoration(gradient: backgroundGradient);
+    }
+
+    final colors = backgroundColors;
+    if (colors != null && colors.isNotEmpty) {
+      if (colors.length == 1) {
+        return BoxDecoration(color: colors.first);
+      }
+
+      if (hardColorBands && gradientStops == null) {
+        final n = colors.length;
+        final expandedColors = <Color>[];
+        final expandedStops = <double>[];
+        for (var i = 0; i < n; i++) {
+          final start = i == 0 ? 0.0 : i / n;
+          final end = i == n - 1 ? 1.0 : (i + 1) / n;
+          expandedColors
+            ..add(colors[i])
+            ..add(colors[i]);
+          expandedStops
+            ..add(start)
+            ..add(end);
+        }
+        return BoxDecoration(
+          gradient: LinearGradient(
+            begin: gradientBegin,
+            end: gradientEnd,
+            colors: expandedColors,
+            stops: expandedStops,
+          ),
+        );
+      }
+
+      return BoxDecoration(
+        gradient: LinearGradient(
+          begin: gradientBegin,
+          end: gradientEnd,
+          colors: colors,
+          stops: gradientStops,
+        ),
+      );
+    }
+
+    return BoxDecoration(color: backgroundColor ?? fallbackColor);
+  }
 }
 
 /// Configuration for [M3xGeofence.check] and [M3xGeofenceGuard].

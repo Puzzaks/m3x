@@ -39,6 +39,24 @@ class MyApp extends StatelessWidget {
 }
 ```
 
+### Custom Country Backgrounds
+
+`M3xGeofenceCountryStyle` supports solid colors (`backgroundColor`), 1/2/3+ color directional palettes (`backgroundColors` with `gradientBegin`/`gradientEnd` and optional `gradientStops`), crisp equal-width flag stripes (`hardColorBands: true`), or any custom `Gradient` (`backgroundGradient`):
+
+```dart
+M3xGeofenceConfig(
+  blockedCountries: const {'RU'},
+  countryStyles: const {
+    'RU': M3xGeofenceCountryStyle(
+      backgroundColors: [Color(0xFF0057B7), Color(0xFFFFD700)],
+      gradientBegin: Alignment.topCenter,
+      gradientEnd: Alignment.bottomCenter,
+      hardColorBands: true,
+    ),
+  },
+)
+```
+
 ## License
 
 Released into the public domain under [The Unlicense](LICENSE).

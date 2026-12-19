@@ -249,5 +249,127 @@ void main() {
       expect(find.byType(M3xGeofenceBlockedScreen), findsOneWidget);
       expect(find.text('Unavailable in Your Region'), findsOneWidget);
     });
+
+    testWidgets(
+        'M3xGeofenceBlockedScreen renders directional LinearGradient background',
+        (tester) async {
+      const config = M3xGeofenceConfig(
+        blockedCountries: {'RU'},
+        countryStyles: {
+          'RU': M3xGeofenceCountryStyle(
+            backgroundColors: [Color(0xFF0057B7), Color(0xFFFFD700)],
+            gradientBegin: Alignment.topLeft,
+            gradientEnd: Alignment.bottomRight,
+            hardColorBands: true,
+          ),
+        },
+      );
+      const result = M3xGeofenceResult.blocked(
+        matchedCountry: 'RU',
+        matchedBy: M3xGeofenceSignalSource.sim,
+        signals: M3xGeofenceSignals(simCountryIso: 'RU'),
+      );
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: M3xGeofenceBlockedScreen(
+            result: result,
+            config: config,
+          ),
+        ),
+      );
+
+      final decoratedBoxes = tester
+          .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+          .where((box) {
+        final dec = box.decoration;
+        return dec is BoxDecoration && dec.gradient is LinearGradient;
+      }).toList();
+
+      expect(decoratedBoxes, hasLength(1));
+      final gradient =
+          (decoratedBoxes.single.decoration as BoxDecoration).gradient!
+              as LinearGradient;
+      expect(gradient.begin, Alignment.topLeft);
+      expect(gradient.end, Alignment.bottomRight);
+      expect(
+        gradient.colors,
+        const [
+          Color(0xFF0057B7),
+          Color(0xFF0057B7),
+          Color(0xFFFFD700),
+          Color(0xFFFFD700),
+        ],
+      );
+      expect(gradient.stops, const [0.0, 0.5, 0.5, 1.0]);
+    });
+  });
+
+  group('M3xGeofenceCountryStyle.resolveBackgroundDecoration', () {
+    test('resolves 1 color in backgroundColors to a solid BoxDecoration', () {
+      const style = M3xGeofenceCountryStyle(
+        backgroundColors: [Color(0xFF123456)],
+      );
+
+      final decoration = style.resolveBackgroundDecoration(Colors.black);
+
+      expect(decoration.color, const Color(0xFF123456));
+      expect(decoration.gradient, isNull);
+    });
+
+    test(
+        'resolves 2 colors with hardColorBands: false to a smooth LinearGradient',
+        () {
+      const style = M3xGeofenceCountryStyle(
+        backgroundColors: [Color(0xFF0057B7), Color(0xFFFFD700)],
+        gradientBegin: Alignment.topLeft,
+        gradientEnd: Alignment.bottomRight,
+        hardColorBands: false,
+      );
+
+      final decoration = style.resolveBackgroundDecoration(Colors.black);
+
+      expect(decoration.color, isNull);
+      expect(decoration.gradient, isA<LinearGradient>());
+      final gradient = decoration.gradient! as LinearGradient;
+      expect(gradient.begin, Alignment.topLeft);
+      expect(gradient.end, Alignment.bottomRight);
+      expect(
+        gradient.colors,
+        const [Color(0xFF0057B7), Color(0xFFFFD700)],
+      );
+      expect(gradient.stops, isNull);
+    });
+
+    test(
+        'resolves 3 colors with hardColorBands: true to 6 expanded colors and stops',
+        () {
+      const blue = Color(0xFF0055A4);
+      const white = Color(0xFFFFFFFF);
+      const red = Color(0xFFEF4135);
+
+      const style = M3xGeofenceCountryStyle(
+        backgroundColors: [blue, white, red],
+        gradientBegin: Alignment.centerLeft,
+        gradientEnd: Alignment.centerRight,
+        hardColorBands: true,
+      );
+
+      final decoration = style.resolveBackgroundDecoration(Colors.black);
+
+      expect(decoration.color, isNull);
+      expect(decoration.gradient, isA<LinearGradient>());
+      final gradient = decoration.gradient! as LinearGradient;
+      expect(gradient.begin, Alignment.centerLeft);
+      expect(gradient.end, Alignment.centerRight);
+      expect(gradient.colors, const [blue, blue, white, white, red, red]);
+      expect(gradient.stops, hasLength(6));
+      expect(gradient.stops![0], closeTo(0.0, 1e-9));
+      expect(gradient.stops![1], closeTo(1 / 3, 1e-9));
+      expect(gradient.stops![2], closeTo(1 / 3, 1e-9));
+      expect(gradient.stops![3], closeTo(2 / 3, 1e-9));
+      expect(gradient.stops![4], closeTo(2 / 3, 1e-9));
+      expect(gradient.stops![5], closeTo(1.0, 1e-9));
+    });
   });
 }
