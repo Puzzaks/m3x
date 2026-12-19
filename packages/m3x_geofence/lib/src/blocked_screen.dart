@@ -59,7 +59,15 @@ class M3xGeofenceBlockedScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(24),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 480),
-                    child: Card(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        if (style?.topWidget != null) ...[
+                          style!.topWidget!,
+                          const SizedBox(height: 20),
+                        ],
+                        Card(
                       elevation: 2,
                       shadowColor: colorScheme.shadow.withValues(alpha: 0.18),
                       color: colorScheme.surfaceContainerHigh
@@ -148,6 +156,8 @@ class M3xGeofenceBlockedScreen extends StatelessWidget {
                           ],
                         ),
                       ),
+                    ),
+                      ],
                     ),
                   ),
                 ),

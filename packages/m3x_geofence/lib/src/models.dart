@@ -191,7 +191,11 @@ class M3xGeofenceCountryStyle {
   /// Optional accent color for the default icon badge and action button.
   final Color? accentColor;
 
-  /// Optional custom header widget (replaces the default icon badge).
+  /// Optional custom widget rendered above the main card (e.g. an app logo or
+  /// banner).
+  final Widget? topWidget;
+
+  /// Optional custom header widget inside the card (replaces the default icon badge).
   final Widget? headerWidget;
 
   /// Optional custom headline text.
@@ -216,6 +220,7 @@ class M3xGeofenceCountryStyle {
     this.gradientStops,
     this.hardColorBands = false,
     this.accentColor,
+    this.topWidget,
     this.headerWidget,
     this.title,
     this.message,
