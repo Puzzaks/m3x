@@ -21,6 +21,7 @@ jobs:
           - packages/m3x_gh
           - packages/m3x_mesh
           - packages/m3x_storage
+          - packages/m3x_geofence
           - packages/m3x
 
     steps:

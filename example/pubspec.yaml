@@ -38,6 +38,8 @@ dependencies:
     path: ../packages/m3x_storage
   m3x_gh:
     path: ../packages/m3x_gh
+  m3x_geofence:
+    path: ../packages/m3x_geofence
 
 dev_dependencies:
   flutter_test:
@@ -61,6 +63,8 @@ dependency_overrides:
     path: ../packages/m3x_storage
   m3x_gh:
     path: ../packages/m3x_gh
+  m3x_geofence:
+    path: ../packages/m3x_geofence
 
 flutter:
   uses-material-design: true

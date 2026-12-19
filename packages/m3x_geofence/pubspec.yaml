@@ -1,0 +1,33 @@
+name: m3x_geofence
+description: Permission-free, offline-first region and country geofencing plugin with Material 3 Expressive guard UI for Material 3 eXtended (m3x) Flutter apps.
+version: 0.1.0
+homepage: https://puzzak.page
+repository: https://github.com/Puzzaks/m3x/tree/main/packages/m3x_geofence
+issue_tracker: https://github.com/Puzzaks/m3x/issues
+topics:
+  - geofence
+  - region
+  - compliance
+  - material3
+  - android
+
+environment:
+  sdk: ^3.0.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  url_launcher: ^6.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.puzzak.m3x_geofence
+        pluginClass: M3xGeofencePlugin
