@@ -48,7 +48,9 @@ class M3xGeofence {
   /// When an enabled cellular telephony signal (`networkCountryIso` or
   /// `simCountryIso`) is present and identifies a **non-blocked** country
   /// (e.g. `UA`), locale and timezone fallbacks are skipped to prevent false
-  /// positives for travelers and border regions.
+  /// positives for travelers and border regions — unless
+  /// [M3xGeofenceConfig.strictLocaleCountry] is `true`, in which case a blocked
+  /// `localeCountry` still triggers a block.
   static M3xGeofenceResult evaluate(
     M3xGeofenceConfig config,
     M3xGeofenceSignals signals,
@@ -81,6 +83,17 @@ class M3xGeofence {
       return M3xGeofenceResult.blocked(
         matchedCountry: sim,
         matchedBy: M3xGeofenceSignalSource.sim,
+        signals: signals,
+      );
+    }
+
+    if (config.checkLocaleCountry &&
+        config.strictLocaleCountry &&
+        localeCountry.isNotEmpty &&
+        blocked.contains(localeCountry)) {
+      return M3xGeofenceResult.blocked(
+        matchedCountry: localeCountry,
+        matchedBy: M3xGeofenceSignalSource.localeCountry,
         signals: signals,
       );
     }

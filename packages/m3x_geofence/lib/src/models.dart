@@ -201,8 +201,20 @@ class M3xGeofenceCountryStyle {
   /// Optional custom headline text.
   final String? title;
 
+  /// Optional result-aware headline builder (takes precedence over [title]).
+  ///
+  /// Returning `null` falls through to [title] and then
+  /// `config.translate('geofence_blocked_title')`.
+  final String? Function(M3xGeofenceResult result)? titleBuilder;
+
   /// Optional custom explanatory body text.
   final String? message;
+
+  /// Optional result-aware body text builder (takes precedence over [message]).
+  ///
+  /// Returning `null` falls through to [message] and then
+  /// `config.translate('geofence_blocked_message')`.
+  final String? Function(M3xGeofenceResult result)? messageBuilder;
 
   /// Optional label for the external action button (requires [actionUri]).
   final String? actionLabel;
@@ -223,7 +235,9 @@ class M3xGeofenceCountryStyle {
     this.topWidget,
     this.headerWidget,
     this.title,
+    this.titleBuilder,
     this.message,
+    this.messageBuilder,
     this.actionLabel,
     this.actionUri,
   });
@@ -302,6 +316,12 @@ class M3xGeofenceConfig {
   /// Whether to check the device locale country code (never language).
   final bool checkLocaleCountry;
 
+  /// When `true` and [checkLocaleCountry] is `true`, a blocked `localeCountry`
+  /// (e.g. `ru_RU` -> `RU`) still triggers a block
+  /// (`matchedBy: M3xGeofenceSignalSource.localeCountry`) even if a non-blocked
+  /// SIM/network is present (while `ru_UA` -> `UA` is still never blocked).
+  final bool strictLocaleCountry;
+
   /// Whether to check the device IANA timezone against known country zones.
   final bool checkTimeZone;
 
@@ -323,6 +343,7 @@ class M3xGeofenceConfig {
     this.checkSimCountry = true,
     this.checkNetworkCountry = true,
     this.checkLocaleCountry = true,
+    this.strictLocaleCountry = false,
     this.checkTimeZone = true,
     this.customCountryTimeZones,
     this.translator,

@@ -37,9 +37,12 @@ class M3xGeofenceBlockedScreen extends StatelessWidget {
         style?.resolveBackgroundDecoration(fallbackBackgroundColor) ??
             BoxDecoration(color: fallbackBackgroundColor);
 
-    final title = style?.title ?? config.translate('geofence_blocked_title');
-    final message =
-        style?.message ?? config.translate('geofence_blocked_message');
+    final title = style?.titleBuilder?.call(result) ??
+        style?.title ??
+        config.translate('geofence_blocked_title');
+    final message = style?.messageBuilder?.call(result) ??
+        style?.message ??
+        config.translate('geofence_blocked_message');
     final actionUri = style?.actionUri;
     final actionLabel =
         style?.actionLabel ?? config.translate('geofence_blocked_learn_more');

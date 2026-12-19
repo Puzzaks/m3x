@@ -71,6 +71,43 @@ void main() {
       expect(result.isBlocked, isFalse);
     });
 
+    test(
+        'strictLocaleCountry: true blocks ru_RU even with Ukrainian SIM, while ru_UA stays allowed',
+        () async {
+      const strictConfig = M3xGeofenceConfig(
+        blockedCountries: {'RU'},
+        strictLocaleCountry: true,
+      );
+
+      final blockedResult = await M3xGeofence.check(
+        strictConfig,
+        signalsOverride: const M3xGeofenceSignals(
+          simCountryIso: 'UA',
+          localeLanguage: 'ru',
+          localeCountry: 'RU',
+          timeZoneId: 'Europe/Kyiv',
+        ),
+      );
+
+      expect(blockedResult.isBlocked, isTrue);
+      expect(blockedResult.matchedCountry, 'RU');
+      expect(blockedResult.matchedBy, M3xGeofenceSignalSource.localeCountry);
+
+      final allowedResult = await M3xGeofence.check(
+        strictConfig,
+        signalsOverride: const M3xGeofenceSignals(
+          simCountryIso: 'UA',
+          localeLanguage: 'ru',
+          localeCountry: 'UA',
+          timeZoneId: 'Europe/Kyiv',
+        ),
+      );
+
+      expect(allowedResult.isBlocked, isFalse);
+      expect(allowedResult.matchedCountry, isNull);
+      expect(allowedResult.matchedBy, isNull);
+    });
+
     test('blocks Wi-Fi tablet when localeCountry is RU', () async {
       final result = await M3xGeofence.check(
         baseConfig,
@@ -206,6 +243,76 @@ void main() {
       expect(find.text('Custom regional notice body.'), findsOneWidget);
       expect(find.text('Read Statement'), findsOneWidget);
       expect(find.byIcon(Icons.open_in_new_rounded), findsOneWidget);
+    });
+
+    testWidgets(
+        'M3xGeofenceBlockedScreen uses titleBuilder/messageBuilder for localeCountry and falls back to translator for sim',
+        (tester) async {
+      final config = M3xGeofenceConfig(
+        blockedCountries: const {'RU'},
+        translator: (key) => switch (key) {
+          'geofence_blocked_title' => 'Translated Title',
+          'geofence_blocked_message' => 'Translated territorial message.',
+          _ => '',
+        },
+        countryStyles: {
+          'RU': M3xGeofenceCountryStyle(
+            titleBuilder: (result) =>
+                result.matchedBy == M3xGeofenceSignalSource.localeCountry
+                    ? 'Locale Region Blocked'
+                    : null,
+            messageBuilder: (result) =>
+                result.matchedBy == M3xGeofenceSignalSource.localeCountry
+                    ? 'Please change your device region from RU.'
+                    : null,
+          ),
+        },
+      );
+
+      const localeResult = M3xGeofenceResult.blocked(
+        matchedCountry: 'RU',
+        matchedBy: M3xGeofenceSignalSource.localeCountry,
+        signals: M3xGeofenceSignals(
+          simCountryIso: 'UA',
+          localeCountry: 'RU',
+          localeLanguage: 'ru',
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: M3xGeofenceBlockedScreen(
+            result: localeResult,
+            config: config,
+          ),
+        ),
+      );
+
+      expect(find.text('Locale Region Blocked'), findsOneWidget);
+      expect(
+        find.text('Please change your device region from RU.'),
+        findsOneWidget,
+      );
+      expect(find.text('Translated Title'), findsNothing);
+
+      const simResult = M3xGeofenceResult.blocked(
+        matchedCountry: 'RU',
+        matchedBy: M3xGeofenceSignalSource.sim,
+        signals: M3xGeofenceSignals(simCountryIso: 'RU'),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: M3xGeofenceBlockedScreen(
+            result: simResult,
+            config: config,
+          ),
+        ),
+      );
+
+      expect(find.text('Translated Title'), findsOneWidget);
+      expect(find.text('Translated territorial message.'), findsOneWidget);
+      expect(find.text('Locale Region Blocked'), findsNothing);
     });
 
     testWidgets(
