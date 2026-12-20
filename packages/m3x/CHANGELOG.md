@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.9
+
+- Added and re-exported `m3x_geofence` (`^0.1.0`) for permission-free offline regional geofencing and Material 3 Expressive guard UI.
+
 ## 0.0.8
 
 - Upgraded `flutter_lints` to `^6.0.0` and tightened internal `m3x_*` lower bounds to current ecosystem releases.

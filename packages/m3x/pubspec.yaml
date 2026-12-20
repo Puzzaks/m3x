@@ -1,6 +1,6 @@
 name: m3x
-description: Consolidated umbrella package for the Material 3 eXtended (m3x) Flutter ecosystem (UI, chat, dictionary, core, mesh, storage, and GitHub explorer).
-version: 0.0.8
+description: Consolidated umbrella package for the Material 3 eXtended (m3x) Flutter ecosystem (UI, chat, dictionary, core, mesh, storage, geofence, and GitHub explorer).
+version: 0.0.9
 homepage: https://puzzak.page
 repository: https://github.com/Puzzaks/m3x/tree/main/packages/m3x
 issue_tracker: https://github.com/Puzzaks/m3x/issues
@@ -24,6 +24,7 @@ dependencies:
   m3x_mesh: ^1.1.8
   m3x_storage: ^0.0.3
   m3x_gh: ^0.0.3
+  m3x_geofence: ^0.1.0
 
 dev_dependencies:
   flutter_test:

@@ -8,6 +8,7 @@ import 'package:m3x_ui/m3x_ui.dart';
 export 'package:m3x_chat/m3x_chat.dart';
 export 'package:m3x_core/m3x_core.dart';
 export 'package:m3x_dict/m3x_dict.dart';
+export 'package:m3x_geofence/m3x_geofence.dart';
 export 'package:m3x_gh/m3x_gh.dart';
 export 'package:m3x_mesh/m3x_mesh.dart';
 export 'package:m3x_storage/m3x_storage.dart';

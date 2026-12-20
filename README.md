@@ -24,7 +24,7 @@ Every package in this monorepo is designed to stay focused, dependency-light, an
 | **[`m3x_mesh`](packages/m3x_mesh)** | `1.2.0` | Android Plugin (`m3x_core`) | Inter-App Agentic Mesh Protocol over Android `ContentProvider` IPC, headless native Kotlin tool calling, MCP-compatible tool schemas, and Gemma/JSON tool-call parsing (AGP 9 / Built-in Kotlin). |
 | **[`m3x_storage`](packages/m3x_storage)** | `0.0.4` | Middleware (`m3x_core`, `m3x_dict`) | Opinionated Hive persistence middleware with type-safe primitive accessors, chat history helpers, and `asDictionaryStorage()` adapter. |
 | **[`m3x_geofence`](packages/m3x_geofence)** | `0.1.0` | Android Plugin | Offline regional geo-fencing & customizable Material 3 denial screen via zero-permission Android SIM/network/locale/timezone signals. |
-| **[`m3x`](packages/m3x)** | `0.0.8` | Umbrella | Re-exports all 7 packages and provides `M3x.init()` to auto-derive app identity, version dates, dependencies, native launcher icons, storage box names, and GitHub coordinates from `pubspec.yaml`. |
+| **[`m3x`](packages/m3x)** | `0.0.9` | Umbrella | Re-exports all 8 packages and provides `M3x.init()` to auto-derive app identity, version dates, dependencies, native launcher icons, storage box names, and GitHub coordinates from `pubspec.yaml`. |
 
 ---
 

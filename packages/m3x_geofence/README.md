@@ -1,6 +1,8 @@
 # m3x_geofence
 
-Permission-free, offline-first region and country geofencing plugin with Material 3 Expressive guard UI for the [Material 3 eXtended (`m3x`)](https://github.com/Puzzaks/m3x) ecosystem.
+[![pub package](https://img.shields.io/pub/v/m3x_geofence.svg)](https://pub.dev/packages/m3x_geofence)
+
+Permission-free, offline-first region and country geofencing plugin with Material 3 Expressive guard UI for the [Material 3 eXtended (`m3x`)](https://pub.dev/packages/m3x) ([GitHub](https://github.com/Puzzaks/m3x)) ecosystem.
 
 Evaluates passive device region signals (cellular network ISO, SIM country ISO, locale country code, and IANA timezone) with **zero Android permissions** and **100% Flutter Web compatibility** (no `dart:io` imports).
 
