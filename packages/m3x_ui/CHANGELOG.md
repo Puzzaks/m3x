@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.7
+
+- Fixed Android 14+ Predictive Back in `M3xAdaptiveMasterDetail` compact mode by pushing a real `MaterialPageRoute` onto `Navigator` instead of using `AnimatedSwitcher` + `PopScope(canPop: false)`.
+- Added live revision updates via `ValueNotifier` so `didUpdateWidget` / `detailKey` changes refresh the active compact route without stacking duplicate routes, and live compact-to-split window resizes cleanly remove the compact route without triggering `onDetailClosed`.
+- Added widget tests covering compact `MaterialPageRoute` pushing/popping, split mode route-free rendering, and compact-to-split route removal.
+
 ## 0.1.6
 
 - Added missing `analysis_options.yaml`, upgraded `flutter_lints` to `^6.0.0`, and standardized Material 3 eXtended (`m3x`) documentation.

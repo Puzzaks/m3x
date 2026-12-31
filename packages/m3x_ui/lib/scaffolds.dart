@@ -685,6 +685,13 @@ class _M3xAdaptiveMasterDetailState extends State<M3xAdaptiveMasterDetail> {
   double? _customMasterWidth;
   bool _isDragging = false;
   bool _isHoveringDivider = false;
+  bool _isCurrentlySplit = false;
+  MaterialPageRoute<void>? _compactDetailRoute;
+  final Set<Route<void>> _silentlyRemovedRoutes = <Route<void>>{};
+  final ValueNotifier<int> _detailRevision = ValueNotifier<int>(0);
+  bool _compactPushScheduled = false;
+  bool _compactRemoveScheduled = false;
+  bool _revisionBumpScheduled = false;
 
   @override
   void initState() {
@@ -697,11 +704,146 @@ class _M3xAdaptiveMasterDetailState extends State<M3xAdaptiveMasterDetail> {
     super.didUpdateWidget(oldWidget);
     if (!oldWidget.hasSelection && widget.hasSelection) {
       _showingDetailInCompact = true;
+      if (!_isCurrentlySplit) {
+        if (_compactDetailRoute != null) {
+          _scheduleDetailRevisionBump();
+        } else {
+          _schedulePushCompactDetailRoute();
+        }
+      }
     } else if (oldWidget.hasSelection && !widget.hasSelection) {
       _showingDetailInCompact = false;
+      if (_compactDetailRoute != null) {
+        _scheduleRemoveCompactDetailRoute(silent: true);
+      }
     } else if (widget.hasSelection && widget.detailKey != oldWidget.detailKey) {
       _showingDetailInCompact = true;
+      if (!_isCurrentlySplit) {
+        if (_compactDetailRoute != null) {
+          _scheduleDetailRevisionBump();
+        } else {
+          _schedulePushCompactDetailRoute();
+        }
+      }
+    } else if (_compactDetailRoute != null) {
+      _scheduleDetailRevisionBump();
     }
+  }
+
+  @override
+  void dispose() {
+    final MaterialPageRoute<void>? activeRoute = _compactDetailRoute;
+    _compactDetailRoute = null;
+    if (activeRoute != null) {
+      _silentlyRemovedRoutes.add(activeRoute);
+    }
+    _detailRevision.dispose();
+    super.dispose();
+  }
+
+  void _scheduleDetailRevisionBump() {
+    if (_revisionBumpScheduled) return;
+    _revisionBumpScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _revisionBumpScheduled = false;
+      if (!mounted || _compactDetailRoute == null) return;
+      _detailRevision.value++;
+    });
+  }
+
+  void _schedulePushCompactDetailRoute() {
+    if (_compactPushScheduled) return;
+    _compactPushScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _compactPushScheduled = false;
+      if (!mounted ||
+          _isCurrentlySplit ||
+          !_showingDetailInCompact ||
+          _compactDetailRoute != null) {
+        return;
+      }
+      _pushCompactDetailRoute();
+    });
+  }
+
+  void _scheduleRemoveCompactDetailRoute({required bool silent}) {
+    if (_compactRemoveScheduled) return;
+    _compactRemoveScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _compactRemoveScheduled = false;
+      final MaterialPageRoute<void>? route = _compactDetailRoute;
+      if (!mounted || route == null) return;
+      if (!_isCurrentlySplit && _showingDetailInCompact) return;
+      if (silent) {
+        _silentlyRemovedRoutes.add(route);
+      }
+      _compactDetailRoute = null;
+      if (route.isActive) {
+        Navigator.of(context).removeRoute(route);
+      }
+    });
+  }
+
+  void _pushCompactDetailRoute() {
+    if (!mounted || _compactDetailRoute != null) return;
+    final MaterialPageRoute<void> route = MaterialPageRoute<void>(
+      builder: (BuildContext routeContext) {
+        return LayoutBuilder(
+          builder: (BuildContext layoutContext, BoxConstraints constraints) {
+            final double width = constraints.maxWidth.isFinite
+                ? constraints.maxWidth
+                : MediaQuery.sizeOf(layoutContext).width;
+            final M3xWindowSizeClass sizeClass = M3xWindowSizeClass.fromWidth(
+              width,
+              mediumBreakpoint: widget.splitBreakpoint,
+              expandedBreakpoint: widget.expandedBreakpoint,
+            );
+            if (sizeClass.isSplit) {
+              _isCurrentlySplit = true;
+              _scheduleRemoveCompactDetailRoute(silent: true);
+            }
+            return ValueListenableBuilder<int>(
+              valueListenable: _detailRevision,
+              builder: (BuildContext context, int _, Widget? __) {
+                return Material(
+                  color: widget.detailBackgroundColor ??
+                      Theme.of(context).colorScheme.surface,
+                  child: KeyedSubtree(
+                    key: ValueKey<Object>(
+                      '__m3x_compact_detail_${widget.detailKey ?? 'active'}',
+                    ),
+                    child: widget.detailBuilder(
+                      context,
+                      false,
+                      () => Navigator.of(context).maybePop(),
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+
+    _compactDetailRoute = route;
+    Navigator.of(context).push(route);
+    route.popped.then((_) {
+      final bool wasSilent = _silentlyRemovedRoutes.remove(route);
+      if (_compactDetailRoute == route) {
+        _compactDetailRoute = null;
+      }
+      if (!wasSilent) {
+        if (mounted) {
+          setState(() {
+            _showingDetailInCompact = false;
+          });
+          widget.onDetailClosed?.call();
+        } else {
+          _showingDetailInCompact = false;
+        }
+      }
+    });
   }
 
   void _openDetail() {
@@ -710,9 +852,20 @@ class _M3xAdaptiveMasterDetailState extends State<M3xAdaptiveMasterDetail> {
         _showingDetailInCompact = true;
       });
     }
+    if (!_isCurrentlySplit) {
+      if (_compactDetailRoute != null) {
+        _detailRevision.value++;
+      } else {
+        _pushCompactDetailRoute();
+      }
+    }
   }
 
   void _closeDetail() {
+    if (_compactDetailRoute != null && _compactDetailRoute!.isActive) {
+      Navigator.of(context).maybePop();
+      return;
+    }
     if (_showingDetailInCompact) {
       setState(() {
         _showingDetailInCompact = false;
@@ -960,50 +1113,7 @@ class _M3xAdaptiveMasterDetailState extends State<M3xAdaptiveMasterDetail> {
   }
 
   Widget _buildCompactLayout(BuildContext context) {
-    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
-    final Widget activeChild = _showingDetailInCompact
-        ? KeyedSubtree(
-            key: ValueKey<Object>(
-              '__m3x_compact_detail_${widget.detailKey ?? 'active'}',
-            ),
-            child: widget.detailBuilder(context, false, _closeDetail),
-          )
-        : KeyedSubtree(
-            key: const ValueKey<String>('__m3x_compact_master__'),
-            child: widget.masterBuilder(context, false, _openDetail),
-          );
-
-    return AnimatedSwitcher(
-      duration: widget.transitionDuration,
-      switchInCurve: widget.transitionCurve,
-      switchOutCurve: Curves.easeInCubic,
-      layoutBuilder: (currentChild, previousChildren) {
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            ...previousChildren,
-            if (currentChild != null) currentChild,
-          ],
-        );
-      },
-      transitionBuilder: (child, animation) {
-        final bool isIncomingDetail =
-            child.key != const ValueKey<String>('__m3x_compact_master__');
-        final double directionSign = isIncomingDetail ? 1.0 : -1.0;
-        final double rtlMultiplier = isRtl ? -1.0 : 1.0;
-        return FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: Offset(0.06 * directionSign * rtlMultiplier, 0.0),
-              end: Offset.zero,
-            ).animate(animation),
-            child: child,
-          ),
-        );
-      },
-      child: activeChild,
-    );
+    return widget.masterBuilder(context, false, _openDetail);
   }
 
   @override
@@ -1019,18 +1129,19 @@ class _M3xAdaptiveMasterDetailState extends State<M3xAdaptiveMasterDetail> {
           expandedBreakpoint: widget.expandedBreakpoint,
         );
         final bool isSplit = sizeClass.isSplit;
+        _isCurrentlySplit = isSplit;
 
-        return PopScope(
-          canPop: isSplit || !_showingDetailInCompact,
-          onPopInvokedWithResult: (bool didPop, Object? result) {
-            if (!didPop && !isSplit && _showingDetailInCompact) {
-              _closeDetail();
-            }
-          },
-          child: isSplit
-              ? _buildSplitLayout(context, constraints, sizeClass)
-              : _buildCompactLayout(context),
-        );
+        if (isSplit) {
+          if (_compactDetailRoute != null) {
+            _scheduleRemoveCompactDetailRoute(silent: true);
+          }
+          return _buildSplitLayout(context, constraints, sizeClass);
+        }
+
+        if (_showingDetailInCompact && _compactDetailRoute == null) {
+          _schedulePushCompactDetailRoute();
+        }
+        return _buildCompactLayout(context);
       },
     );
   }

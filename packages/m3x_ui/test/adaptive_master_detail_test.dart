@@ -12,12 +12,37 @@ void _setViewport(WidgetTester tester, Size size) {
   });
 }
 
-Widget _buildTestApp({required Widget child}) {
+class _RecordingNavigatorObserver extends NavigatorObserver {
+  final List<Route<dynamic>> pushedRoutes = <Route<dynamic>>[];
+  final List<Route<dynamic>> poppedRoutes = <Route<dynamic>>[];
+  final List<Route<dynamic>> removedRoutes = <Route<dynamic>>[];
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    pushedRoutes.add(route);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    poppedRoutes.add(route);
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    removedRoutes.add(route);
+  }
+}
+
+Widget _buildTestApp({
+  required Widget child,
+  List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[],
+}) {
   return MaterialApp(
     theme: ThemeData(
       useMaterial3: true,
       colorSchemeSeed: Colors.teal,
     ),
+    navigatorObservers: navigatorObservers,
     home: child,
   );
 }
@@ -308,6 +333,126 @@ void main() {
       expect(find.text('SELECTED_item_1'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'compact mode pushes a real MaterialPageRoute onto Navigator and popping it invokes onDetailClosed',
+      (tester) async {
+        _setViewport(tester, const Size(400, 800));
+        final observer = _RecordingNavigatorObserver();
+        int closedCalls = 0;
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            navigatorObservers: [observer],
+            child: _MasterDetailHarness(
+              onDetailClosed: () => closedCalls++,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Only the initial root route exists before opening detail
+        expect(observer.pushedRoutes.length, 1);
+        expect(find.byType(PopScope), findsNothing);
+
+        await tester.tap(find.text('Item Alpha'));
+        await tester.pumpAndSettle();
+
+        // Compact detail pushed a real MaterialPageRoute onto Navigator
+        expect(observer.pushedRoutes.length, 2);
+        expect(observer.pushedRoutes.last, isA<MaterialPageRoute<void>>());
+        expect(find.text('DETAIL_COMPACT'), findsOneWidget);
+        expect(find.text('SELECTED_item_1'), findsOneWidget);
+
+        // Popping via Navigator (as Android Predictive Back does) closes detail and invokes onDetailClosed
+        final NavigatorState nav = tester.state<NavigatorState>(
+          find.byType(Navigator),
+        );
+        expect(nav.canPop(), isTrue);
+        await nav.maybePop();
+        await tester.pumpAndSettle();
+
+        expect(observer.poppedRoutes.length, 1);
+        expect(closedCalls, 1);
+        expect(nav.canPop(), isFalse);
+        expect(find.text('MASTER_COMPACT'), findsOneWidget);
+        expect(find.text('DETAIL_COMPACT'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'split mode renders master and detail side-by-side without pushing a route',
+      (tester) async {
+        _setViewport(tester, const Size(1200, 800));
+        final observer = _RecordingNavigatorObserver();
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            navigatorObservers: [observer],
+            child: const _MasterDetailHarness(initialHasSelection: false),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(observer.pushedRoutes.length, 1);
+
+        await tester.tap(find.text('Item Alpha'));
+        await tester.pumpAndSettle();
+
+        expect(observer.pushedRoutes.length, 1);
+        expect(find.text('MASTER_SPLIT'), findsOneWidget);
+        expect(find.text('DETAIL_SPLIT'), findsOneWidget);
+        expect(find.text('SELECTED_item_1'), findsOneWidget);
+
+        final NavigatorState nav = tester.state<NavigatorState>(
+          find.byType(Navigator),
+        );
+        expect(nav.canPop(), isFalse);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'resizing compact -> split removes the compact route cleanly without invoking onDetailClosed',
+      (tester) async {
+        _setViewport(tester, const Size(400, 800));
+        final observer = _RecordingNavigatorObserver();
+        int closedCalls = 0;
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            navigatorObservers: [observer],
+            child: _MasterDetailHarness(
+              onDetailClosed: () => closedCalls++,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Item Beta'));
+        await tester.pumpAndSettle();
+
+        expect(observer.pushedRoutes.length, 2);
+        expect(observer.removedRoutes.length, 0);
+        expect(find.text('DETAIL_COMPACT'), findsOneWidget);
+
+        // Live-resize to split mode -> compact route is removed cleanly, onDetailClosed NOT called
+        tester.view.physicalSize = const Size(1200, 800);
+        await tester.pumpAndSettle();
+
+        final NavigatorState nav = tester.state<NavigatorState>(
+          find.byType(Navigator),
+        );
+        expect(observer.removedRoutes.length, 1);
+        expect(nav.canPop(), isFalse);
+        expect(closedCalls, 0);
+        expect(find.text('MASTER_SPLIT'), findsOneWidget);
+        expect(find.text('DETAIL_SPLIT'), findsOneWidget);
+        expect(find.text('SELECTED_item_2'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('M3xAdaptiveSplitHero', () {
